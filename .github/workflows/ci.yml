@@ -1,0 +1,49 @@
+# Actividad 2 - Pipeline de CI: build + pruebas unitarias + pruebas de integración
+name: CI
+
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**']
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: Compilar y empaquetar (sin pruebas)
+        run: mvn -B -DskipTests package
+      - uses: actions/upload-artifact@v4
+        with: { name: app-jar, path: target/*.jar }
+
+  unit-tests:
+    name: Pruebas unitarias
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: mvn test (Surefire, *Test.java)
+        run: mvn -B test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reporte-unitarias, path: target/surefire-reports }
+
+  integration-tests:
+    name: Pruebas de integración
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: mvn verify (Failsafe, *IT.java)
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reporte-integracion, path: target/failsafe-reports }

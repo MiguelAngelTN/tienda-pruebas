@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Calculadora de precio</title></head>
+<body>
+  <h1>Calculadora de precio</h1>
+  <label>Monto neto <input id="monto" type="number" value="0"></label>
+  <label>Descuento (%) <input id="descuento" type="number" value="0"></label>
+  <button id="calcular">Calcular</button>
+  <p id="resultado"></p>
+  <script>
+    document.getElementById('calcular').addEventListener('click', async () => {
+      const m = document.getElementById('monto').value;
+      const d = document.getElementById('descuento').value;
+      const r = await fetch(`/api/total?monto=${m}&descuento=${d}`);
+      const j = await r.json();
+      document.getElementById('resultado').textContent =
+        r.ok ? 'Total: ' + j.total : 'Error: ' + j.error;
+    });
+  </script>
+</body>
+</html>
