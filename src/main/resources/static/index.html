@@ -14,7 +14,7 @@
       const r = await fetch(`/api/total?monto=${m}&descuento=${d}`);
       const j = await r.json();
       document.getElementById('resultado').textContent =
-        r.ok ? 'Total: ' + j.total : 'Error: ' + j.error;
+        r.ok ? 'Total: ' + Number(j.total).toFixed(2) : 'Error: ' + j.error;
     });
   </script>
 </body>
